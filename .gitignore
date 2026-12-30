@@ -1,0 +1,14 @@
+.*
+!.gitignore
+!.editorconfig
+bin/
+obj/
+checks/
+dist/
+*.log
+*.key
+*.dpapi
+*.pfx
+*.pem
+*.user
+lifecycle.txt

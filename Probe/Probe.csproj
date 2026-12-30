@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><AssemblyName>TestProduct</AssemblyName><OutputType>WinExe</OutputType><UseWPF>true</UseWPF></PropertyGroup>
+
+</Project>
