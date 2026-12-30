@@ -166,19 +166,33 @@ internal static class Installer
         Health(Build.Version);
         if(fault)throw new InvalidDataException("Simulated activation failure");
         Safe(Host);
-        if(!File.Exists(Host)){
-            using(var input=Resource("host"))
-            using(var output=File.Open(Host,FileMode.CreateNew,FileAccess.Write))input.CopyTo(output);
-        }
+        string stagedHost=Host+"."+Guid.NewGuid().ToString("N");
+        string previousHost=Host+".previous";
+        Safe(previousHost);
+        using(var input=Resource("host"))
+        using(var output=File.Open(stagedHost,FileMode.CreateNew,FileAccess.Write))input.CopyTo(output);
+        if(File.Exists(previousHost))throw new IOException("Previous launcher is still present. Start the installed launcher once.");
+        bool replacing=File.Exists(Host);
+        if(replacing)File.Move(Host,previousHost);
         try{
+            File.Move(stagedHost,Host);
             Register(Build.Version,desktop);
             Put(Pointer,Build.Version);
         }catch{
+            if(replacing){if(File.Exists(Host))File.Delete(Host);File.Move(previousHost,Host);}
             if(previous!=null)Register(previous,false);
             throw;
         }
     }
+    static void ClearRetired(){
+        var retired=Host+".previous";
+        Safe(retired);
+        if(File.Exists(retired)){
+            try{File.Delete(retired);}catch(IOException){}catch(UnauthorizedAccessException){}
+        }
+    }
     static void Remove(){
+        ClearRetired();
         Own();
         using(var key=Registry.CurrentUser.OpenSubKey(Reg))
             if(key==null||(string)key.GetValue("InstallLocation")!=Root)throw new IOException("Registration mismatch");
@@ -209,6 +223,7 @@ internal static class Installer
         bool update=args.Contains("--apply-update");
         bool hasPackage=Assembly.GetExecutingAssembly().GetManifestResourceNames().Contains("payload");
         try{
+            if(!hasPackage&&Self.Equals(Host,StringComparison.OrdinalIgnoreCase)){Own();ClearRetired();}
             if(!hasPackage&&args.Length==0){
                 Own();
                 if(File.Exists(Path.Combine(Root,"automatic"))){
@@ -239,10 +254,11 @@ internal static class Installer
                     Own();Remove();return 0;
                 }
                 if(hasPackage){
-                    if(!test&&!update&&MessageBox.Show("Install or update the Windows beta for this account?\n\n"+Root+"\n\nBeta 0.2.0 includes sample products and simulated login only.",Name,MessageBoxButtons.OKCancel)!=DialogResult.OK)return 0;
+                    if(!test&&!update&&MessageBox.Show("Install or update the Windows beta for this account?\n\n"+Root+"\n\nBeta 0.2.1 includes sample products and simulated login only.",Name,MessageBoxButtons.OKCancel)!=DialogResult.OK)return 0;
                     if(update) Own();
                     bool desktop=test||(!update&&!File.Exists(Desk)&&MessageBox.Show("Create a desktop shortcut?",Name,MessageBoxButtons.YesNo)==DialogResult.Yes);
                     Install(desktop,args.Contains("--fault")&&test);
+                    ClearRetired();
                     if(test||update)return 0;
                     if(!String.IsNullOrEmpty(Build.PublicKey)){
                         var automatic=Path.Combine(Root,"automatic");

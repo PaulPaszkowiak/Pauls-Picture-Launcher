@@ -1,4 +1,6 @@
-# Paul’s Picture Launcher 0.2.0 Beta
+# Paul’s Picture Launcher 0.2.1 Beta
+
+This build fixes TLS negotiation for automatic updates. If you have 0.2.0, run this installer once to update the bootstrapper.
 
 Test the launcher with three sample products on Windows x64. No Paul’s Picture account is required. The demo sign-in and product downloads run on your computer. There are no commercial products or real game services in this preview.
 

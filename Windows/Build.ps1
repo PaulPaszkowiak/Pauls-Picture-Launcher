@@ -1,4 +1,4 @@
-param([string]$Version="0.2.0")
+param([string]$Version="0.2.1")
 $ErrorActionPreference='Stop'
 Set-Location "$PSScriptRoot/.."
 $env:DOTNET_ROOT=if(Test-Path ../tools/dotnet-10.0.405){(Resolve-Path ../tools/dotnet-10.0.405).Path}else{Split-Path (Get-Command dotnet.exe).Source}

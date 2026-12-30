@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 Set-Location "$PSScriptRoot/.."
-$dir='dist/install-0.2.0'
+$dir='dist/install-0.2.1'
 if((Get-FileHash "$dir/Setup.exe").Hash -ne ((Get-Content "$dir/Setup.sha256") -split ' ')[0]){throw 'SHA-256 mismatch'}
 $zip=[IO.Compression.ZipFile]::OpenRead((Resolve-Path "$dir/release.zip"))
 try{

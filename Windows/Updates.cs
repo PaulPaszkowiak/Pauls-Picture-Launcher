@@ -14,6 +14,7 @@ internal static class Updates
     internal const string Project="PaulPaszkowiak/Pauls-Picture-Launcher";
     const string Channel="pp-launcher-preview";
     static string Request(string url,string dest,int maximum){
+        ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
         var req=(HttpWebRequest)WebRequest.Create(url);
         req.AllowAutoRedirect=false;
         req.Timeout=10000;
@@ -81,3 +82,4 @@ internal static class Updates
         }finally{if(File.Exists(path))File.Delete(path);}
     }
 }
+
